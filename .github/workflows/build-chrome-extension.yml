@@ -1,6 +1,14 @@
 name: Build Chrome extension
 
 on:
+  push:
+    branches:
+      - feature/chrome-popup
+    paths:
+      - "browser_ver/**"
+      - "upstream-expanded/**"
+      - "Sources/Core/**"
+      - ".github/workflows/build-chrome-extension.yml"
   workflow_dispatch:
 
 permissions:
@@ -18,7 +26,7 @@ jobs:
       - name: Install Emscripten
         uses: mymindstorm/setup-emsdk@v14
         with:
-            version: latest
+          version: latest
 
       - name: Compile WebAssembly core
         run: bash browser_ver/build.sh
