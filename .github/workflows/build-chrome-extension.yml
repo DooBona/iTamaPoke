@@ -1,0 +1,45 @@
+name: Build Chrome extension
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+            version: latest
+
+      - name: Compile WebAssembly core
+        run: bash browser_ver/build.sh
+
+      - name: Package Chrome extension
+        run: |
+          set -e
+          test -s browser_ver/web/tp_core.js
+          test -s browser_ver/web/tp_core.wasm
+          mkdir -p dist/iTamaPoke
+          cp browser_ver/manifest.json dist/iTamaPoke/
+          cp browser_ver/popup.html dist/iTamaPoke/
+          cp -R browser_ver/web dist/iTamaPoke/
+          cp LICENSE NOTICE dist/iTamaPoke/
+          cd dist
+          zip -r iTamaPoke-Chrome-Extension.zip iTamaPoke
+
+      - name: Upload extension package
+        uses: actions/upload-artifact@v4
+        with:
+          name: iTamaPoke-Chrome-Extension
+          path: dist/iTamaPoke-Chrome-Extension.zip
+          if-no-files-found: error
+          retention-days: 7
